@@ -1,7 +1,7 @@
 // 会员详情：会员卡信息、消费与次数记录（次卡带剩余次数走势）、全部预约记录（可直接签到、取消）。
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { CalendarPlusIcon, PencilIcon, Trash2Icon } from 'lucide-react'
+import { CalendarPlusIcon, PencilIcon, Trash2Icon, WalletIcon } from 'lucide-react'
 import { DetailList } from '@/blocks/app/detail-list'
 import { StatCards } from '@/blocks/app/stat-cards'
 import { TrendChart } from '@/blocks/app/trend-chart'
@@ -43,6 +43,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         actions={(
           <>
             <Button asChild variant="outline"><Link href={`/members/${id}/edit`}><PencilIcon data-icon="inline-start" />编辑资料</Link></Button>
+            <Button asChild variant="outline"><Link href={`/members/${id}/renew`}><WalletIcon data-icon="inline-start" />微信续费</Link></Button>
             <Button asChild><Link href={`/bookings/new?memberId=${id}`}><CalendarPlusIcon data-icon="inline-start" />预约课程</Link></Button>
           </>
         )}

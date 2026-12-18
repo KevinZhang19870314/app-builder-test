@@ -54,3 +54,19 @@ export const memberRecords = pgTable('member_records', {
   occurredOn: date('occurred_on', { mode: 'string' }).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
+
+// 在线续费订单：会员自助或前台发起，微信支付成功后给会员续期或充值次数。
+export const renewalOrders = pgTable('renewal_orders', {
+  id: serial('id').primaryKey(),
+  orderNo: varchar('order_no', { length: 32 }).notNull().unique(),
+  memberId: integer('member_id').notNull(),
+  plan: varchar('plan', { length: 50 }).notNull(),
+  amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
+  channel: varchar('channel', { length: 50 }).notNull(),
+  status: varchar('status', { length: 50 }).notNull(),
+  codeUrl: text('code_url'),
+  transactionId: varchar('transaction_id', { length: 64 }),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  paidAt: timestamp('paid_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})

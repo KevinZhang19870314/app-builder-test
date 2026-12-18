@@ -58,3 +58,24 @@ export function formatMoney(v: string | number | null | undefined): string {
   if (v === null || v === undefined || v === '') return '—'
   return new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' }).format(Number(v))
 }
+
+/** 在线续费套餐：期限卡续期（天数），次卡充值次数。 */
+export type RenewPlan = { id: string, label: string, cardType: string, days?: number, times?: number, price: number, hint: string }
+export const RENEW_PLANS: RenewPlan[] = [
+  { id: 'monthly', label: '月卡续费', cardType: 'monthly', days: 30, price: CARD_PRICES.monthly, hint: '有效期延长 30 天' },
+  { id: 'quarterly', label: '季卡续费', cardType: 'quarterly', days: 90, price: CARD_PRICES.quarterly, hint: '有效期延长 90 天，约 ¥360/月' },
+  { id: 'yearly', label: '年卡续费', cardType: 'yearly', days: 365, price: CARD_PRICES.yearly, hint: '有效期延长 365 天，约 ¥273/月' },
+  { id: 'times10', label: '次卡充值 10 次', cardType: 'times', times: 10, price: TIMES_PACK_PRICE, hint: '¥128/次' },
+  { id: 'times20', label: '次卡充值 20 次', cardType: 'times', times: 20, price: TIMES_PACK_PRICE * 2 - 160, hint: '¥120/次，比 10 次装省 ¥160' },
+]
+
+/** 会员能选的套餐：期限卡选月 / 季 / 年（可换卡种），次卡选充值次数。 */
+export function plansFor(cardType: string): RenewPlan[] {
+  return RENEW_PLANS.filter(p => (cardType === 'times') === (p.cardType === 'times'))
+}
+
+export const renewalStatusOptions: Option[] = [
+  { value: 'pending', label: '待支付' },
+  { value: 'paid', label: '已支付' },
+  { value: 'closed', label: '已关闭' },
+]
