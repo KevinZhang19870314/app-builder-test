@@ -5,7 +5,8 @@ import { redirect } from 'next/navigation'
 import { requireUser } from '@/kit/auth'
 import type { FormState } from '@/kit/crud/entity-form'
 import { membersCrud as crud, validateMemberForm } from '@/server/entities/members'
-import { deleteMemberCascade } from '@/server/gym/queries'
+import { deleteMemberCascade, type Member } from '@/server/gym/queries'
+import { logMemberChange, logOpenCard } from '@/server/gym/records'
 
 export async function createAction(_state: FormState, form: FormData): Promise<FormState> {
   await requireUser()
@@ -13,6 +14,8 @@ export async function createAction(_state: FormState, form: FormData): Promise<F
   if (extra) return { errors: extra }
   const r = await crud.create(form)
   if (!r.ok) return { errors: r.errors }
+  const created = await crud.get(r.id) as Member | null
+  if (created) await logOpenCard(created)
   revalidatePath('/members')
   redirect(`/members/${r.id}`)
 }
@@ -21,8 +24,11 @@ export async function updateAction(id: number, _state: FormState, form: FormData
   await requireUser()
   const extra = validateMemberForm(form)
   if (extra) return { errors: extra }
+  const before = await crud.get(id) as Member | null
   const r = await crud.update(id, form)
   if (!r.ok) return { errors: r.errors }
+  const after = await crud.get(id) as Member | null
+  if (before && after) await logMemberChange(before, after)
   revalidatePath('/members')
   redirect(`/members/${id}`)
 }

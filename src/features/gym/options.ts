@@ -35,3 +35,26 @@ export function optionLabel(options: Option[], value: unknown): string {
 
 /** 占用名额的预约状态（取消的不占名额）。 */
 export const SEAT_STATUSES = ['booked', 'checked_in', 'absent'] as const
+
+export const recordKindOptions: Option[] = [
+  { value: 'open', label: '开卡' },
+  { value: 'renew', label: '续卡' },
+  { value: 'topup', label: '充值次数' },
+  { value: 'checkin', label: '签到扣次' },
+  { value: 'adjust', label: '调整次数' },
+]
+
+/** 演示用标价（元）：期限卡按张，次卡按 10 次一包。 */
+export const CARD_PRICES: Record<string, number> = { monthly: 399, quarterly: 1080, yearly: 3280 }
+export const TIMES_PACK = 10
+export const TIMES_PACK_PRICE = 1280
+
+/** 次卡按次数折算金额（不足一包按单价算）。 */
+export function timesPrice(times: number): number {
+  return Math.round(times * TIMES_PACK_PRICE / TIMES_PACK)
+}
+
+export function formatMoney(v: string | number | null | undefined): string {
+  if (v === null || v === undefined || v === '') return '—'
+  return new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY' }).format(Number(v))
+}

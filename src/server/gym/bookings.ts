@@ -5,7 +5,7 @@ import { and, count, eq, inArray, ne, sql } from 'drizzle-orm'
 import { db } from '@/kit/db'
 import { todayStr } from '@/features/gym/dates'
 import { SEAT_STATUSES } from '@/features/gym/options'
-import { bookings, courses, members } from '@/server/db/schema'
+import { bookings, courses, memberRecords, members } from '@/server/db/schema'
 
 export type BookingResult = { ok: true, id: number, message: string } | { ok: false, error: string }
 
@@ -60,6 +60,15 @@ export async function checkInBooking(bookingId: number): Promise<BookingResult> 
         const left = member.remainingTimes ?? 0
         if (left <= 0) throw new BookingError(`${member.name} 的次卡已用完，无法签到`)
         await tx.update(members).set({ remainingTimes: sql`${members.remainingTimes} - 1`, updatedAt: new Date() }).where(eq(members.id, member.id))
+        const [course] = await tx.select({ name: courses.name, date: courses.date, startTime: courses.startTime }).from(courses).where(eq(courses.id, b.courseId))
+        await tx.insert(memberRecords).values({
+          memberId: member.id,
+          kind: 'checkin',
+          timesDelta: -1,
+          timesAfter: left - 1,
+          note: course ? `${course.name}（${course.date} ${course.startTime}）` : '课程签到',
+          occurredOn: todayStr(),
+        })
         tail = `，次卡扣 1 次，剩余 ${left - 1} 次`
       }
       await tx.update(bookings).set({ status: 'checked_in', updatedAt: new Date() }).where(eq(bookings.id, bookingId))

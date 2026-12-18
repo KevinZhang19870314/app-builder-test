@@ -5,8 +5,9 @@
 import type { Db } from '@/kit/db'
 import { hashPassword } from '@/kit/auth'
 import { kitUsers } from '@/kit/schema'
-import { addDays, todayStr, weekStart } from '@/features/gym/dates'
-import { bookings, courses, members } from '@/server/db/schema'
+import { addDays, diffDays, todayStr, weekStart } from '@/features/gym/dates'
+import { CARD_PRICES, cardTypeOptions, optionLabel, TIMES_PACK, TIMES_PACK_PRICE } from '@/features/gym/options'
+import { bookings, courses, memberRecords, members } from '@/server/db/schema'
 import { site } from './site'
 
 type MemberSeed = [name: string, cardType: string, startOffset: number, endOffset: number, remaining: number | null, status: string]
@@ -104,4 +105,50 @@ export async function seed(db: Db) {
     }
   })
   if (values.length) await db.insert(bookings).values(values)
+
+  // 会员流水：期限卡一笔开卡；次卡按「开卡 → 历史签到 → 不够时充值 → 本周签到」排出来，最后剩余次数和会员表一致。
+  const courseInfo = new Map(courseRows.map((c, i) => [c.id, { name: courseValues[i].name, date: c.date, startTime: c.startTime }]))
+  const records: (typeof memberRecords.$inferInsert)[] = []
+  memberRows.forEach((m, i) => {
+    const start = addDays(today, MEMBERS[i][2])
+    if (m.cardType !== 'times') {
+      records.push({
+        memberId: m.id, kind: 'open', amount: String(CARD_PRICES[m.cardType] ?? 0), occurredOn: start,
+        note: `办理${optionLabel(cardTypeOptions, m.cardType)}，有效期至 ${m.endDate ?? '—'}`,
+      })
+      return
+    }
+    const remaining = m.remainingTimes ?? 0
+    const recent = values.filter(v => v.memberId === m.id && v.status === 'checked_in')
+      .map(v => courseInfo.get(v.courseId)!)
+      .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime))
+    const total = Math.ceil((remaining + recent.length + 2) / TIMES_PACK) * TIMES_PACK
+    const olderCount = total - remaining - recent.length
+    const span = Math.max(1, diffDays(start, addDays(monday, -1)))
+    const older = Array.from({ length: olderCount }, (_, k) => {
+      const date = addDays(start, 1 + Math.floor((k * (span - 1)) / Math.max(1, olderCount)))
+      const dow = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7
+      const w = WEEK.find(c => c[0] === dow) ?? WEEK[0]
+      return { name: w[1], date, startTime: w[5] }
+    })
+    let left = TIMES_PACK
+    let bought = 1
+    records.push({ memberId: m.id, kind: 'open', amount: String(TIMES_PACK_PRICE), timesDelta: TIMES_PACK, timesAfter: left, note: `办理次卡 ${TIMES_PACK} 次`, occurredOn: start })
+    let lastDate = start
+    for (const c of [...older, ...recent]) {
+      if (left === 0) {
+        left += TIMES_PACK
+        bought++
+        records.push({ memberId: m.id, kind: 'topup', amount: String(TIMES_PACK_PRICE), timesDelta: TIMES_PACK, timesAfter: left, note: `充值 ${TIMES_PACK} 次`, occurredOn: c.date })
+      }
+      left--
+      lastDate = c.date
+      records.push({ memberId: m.id, kind: 'checkin', timesDelta: -1, timesAfter: left, note: `${c.name}（${c.date} ${c.startTime}）`, occurredOn: c.date })
+    }
+    for (; bought < total / TIMES_PACK; bought++) {
+      left += TIMES_PACK
+      records.push({ memberId: m.id, kind: 'topup', amount: String(TIMES_PACK_PRICE), timesDelta: TIMES_PACK, timesAfter: left, note: `充值 ${TIMES_PACK} 次`, occurredOn: lastDate })
+    }
+  })
+  if (records.length) await db.insert(memberRecords).values(records)
 }

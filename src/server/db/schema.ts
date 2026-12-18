@@ -41,3 +41,16 @@ export const bookings = pgTable('bookings', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
+
+// 会员流水：开卡、续卡、充值次数（有金额），签到扣次、手动调整（次数变化）。会员详情页按它显示消费记录和次数变化。
+export const memberRecords = pgTable('member_records', {
+  id: serial('id').primaryKey(),
+  memberId: integer('member_id').notNull(),
+  kind: varchar('kind', { length: 50 }).notNull(),
+  amount: numeric('amount', { precision: 14, scale: 2 }),
+  timesDelta: integer('times_delta'),
+  timesAfter: integer('times_after'),
+  note: varchar('note', { length: 200 }),
+  occurredOn: date('occurred_on', { mode: 'string' }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})

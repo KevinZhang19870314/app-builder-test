@@ -1,7 +1,7 @@
 'use client'
 // 新建预约表单：下拉选会员、选课程。能不能约（满员、过期、次卡用完）由服务端校验，错误显示在表单里。
 import Link from 'next/link'
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -18,6 +18,9 @@ export function BookingForm({ action, members, courses, memberId, courseId, back
   back: string
 }) {
   const [state, formAction, pending] = useActionState(action, {})
+  // 受控选择：提交失败（如满员）后表单会被重置，这里保住已选的会员和课程，改一项就能重新提交。
+  const [member, setMember] = useState(memberId ? String(memberId) : '')
+  const [course, setCourse] = useState(courseId ? String(courseId) : '')
   return (
     <form action={formAction}>
       <input type="hidden" name="back" value={back} />
@@ -26,7 +29,7 @@ export function BookingForm({ action, members, courses, memberId, courseId, back
           <FieldGroup className="grid gap-6 sm:grid-cols-2">
             <Field>
               <FieldLabel htmlFor="memberId">会员<span className="text-destructive">*</span></FieldLabel>
-              <Select name="memberId" defaultValue={memberId ? String(memberId) : undefined} required>
+              <Select name="memberId" value={member} onValueChange={setMember} required>
                 <SelectTrigger id="memberId" className="w-full"><SelectValue placeholder="选择会员" /></SelectTrigger>
                 <SelectContent>
                   {members.map(m => (
@@ -38,7 +41,7 @@ export function BookingForm({ action, members, courses, memberId, courseId, back
             </Field>
             <Field>
               <FieldLabel htmlFor="courseId">课程<span className="text-destructive">*</span></FieldLabel>
-              <Select name="courseId" defaultValue={courseId ? String(courseId) : undefined} required>
+              <Select name="courseId" value={course} onValueChange={setCourse} required>
                 <SelectTrigger id="courseId" className="w-full"><SelectValue placeholder="选择课程" /></SelectTrigger>
                 <SelectContent>
                   {courses.map(c => (

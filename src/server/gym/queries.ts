@@ -4,7 +4,7 @@ import { and, asc, between, count, desc, eq, gte, ilike, inArray, ne, or, type S
 import { db } from '@/kit/db'
 import { addDays, todayStr, weekStart } from '@/features/gym/dates'
 import { SEAT_STATUSES } from '@/features/gym/options'
-import { bookings, courses, members } from '@/server/db/schema'
+import { bookings, courses, memberRecords, members } from '@/server/db/schema'
 
 export type Course = typeof courses.$inferSelect
 export type Member = typeof members.$inferSelect
@@ -157,6 +157,7 @@ export async function listMembers({ q = '', status = '', page = 1, pageSize = 15
 export async function deleteMemberCascade(id: number) {
   await (await db()).transaction(async tx => {
     await tx.delete(bookings).where(eq(bookings.memberId, id))
+    await tx.delete(memberRecords).where(eq(memberRecords.memberId, id))
     await tx.delete(members).where(eq(members.id, id))
   })
 }
