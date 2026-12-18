@@ -1,0 +1,9 @@
+{
+  "id": "landing",
+  "name": "产品落地页",
+  "description": "单页营销落地页：导航、首屏、客户墙、卖点、流程、数据、价格、评价、常见问题、行动号召、页脚。",
+  "goodFor": ["新产品介绍", "活动页", "对外展示的官网首页"],
+  "sections": ["SiteHeader", "Hero", "LogoCloud", "Features", "Steps", "Stats", "Pricing", "Testimonials", "Faq", "CtaBanner", "SiteFooter"],
+  "contentFile": "src/app/data/site.ts",
+  "recommendedPresets": ["brand-blue", "neutral", "dark-tech"]
+}

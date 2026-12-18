@@ -1,0 +1,40 @@
+/* 预设：深色科技（锁定）
+ * 深色底加紫色主色，用 oklch 保证对比度。
+ * 适合：AI、开发者工具、数据产品。 */
+:root {
+  --font-body: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --radius: 0.875rem;
+
+  --background: oklch(0.145 0.014 285.823);
+  --foreground: oklch(0.967 0.003 264.542);
+  --card: oklch(0.205 0.017 285.885);
+  --card-foreground: oklch(0.967 0.003 264.542);
+  --popover: oklch(0.205 0.017 285.885);
+  --popover-foreground: oklch(0.967 0.003 264.542);
+  --primary: oklch(0.702 0.183 293.541);
+  --primary-foreground: oklch(0.145 0.014 285.823);
+  --secondary: oklch(0.274 0.022 285.938);
+  --secondary-foreground: oklch(0.967 0.003 264.542);
+  --muted: oklch(0.274 0.022 285.938);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent: oklch(0.32 0.06 291);
+  --accent-foreground: oklch(0.967 0.003 264.542);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.702 0.183 293.541);
+  --chart-1: oklch(0.702 0.183 293.541);
+  --chart-2: oklch(0.789 0.154 211.53);
+  --chart-3: oklch(0.765 0.177 163.223);
+  --chart-4: oklch(0.837 0.128 66.29);
+  --chart-5: oklch(0.712 0.194 13.428);
+  --sidebar: oklch(0.205 0.017 285.885);
+  --sidebar-foreground: oklch(0.967 0.003 264.542);
+  --sidebar-primary: oklch(0.702 0.183 293.541);
+  --sidebar-primary-foreground: oklch(0.145 0.014 285.823);
+  --sidebar-accent: oklch(0.274 0.022 285.938);
+  --sidebar-accent-foreground: oklch(0.967 0.003 264.542);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.702 0.183 293.541);
+}

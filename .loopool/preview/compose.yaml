@@ -1,0 +1,16 @@
+x-loopool-preview:
+  service: web
+  port: 80
+
+services:
+  web:
+    build:
+      context: ../..
+      dockerfile: .loopool/preview/Dockerfile
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
