@@ -1,4 +1,4 @@
-// 会员列表：搜索姓名 / 手机号，按状态筛选，点姓名看详情。
+// 会员列表：搜索姓名 / 手机号，按状态筛选，点姓名看详情。「最近到店」取最近一次已签到课程的上课时间。
 import Link from 'next/link'
 import { PlusIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -38,6 +38,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
                   <TableHead>卡类型</TableHead>
                   <TableHead>开卡日期</TableHead>
                   <TableHead>到期日期</TableHead>
+                  <TableHead>最近到店</TableHead>
                   <TableHead className="text-right">剩余次数</TableHead>
                   <TableHead className="pr-4">状态</TableHead>
                 </TableRow>
@@ -45,7 +46,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
               <TableBody>
                 {data.rows.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
+                    <TableCell colSpan={8} className="h-32 text-center text-muted-foreground">
                       {q || status ? '没有符合条件的会员' : '还没有会员，点右上角新建一个'}
                     </TableCell>
                   </TableRow>
@@ -57,6 +58,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
                     <TableCell><CardTypeBadge type={m.cardType} /></TableCell>
                     <TableCell className="tabular-nums">{m.startDate ?? '—'}</TableCell>
                     <TableCell className={`tabular-nums ${m.endDate && m.endDate < today ? 'text-destructive' : ''}`}>{m.endDate ?? '—'}</TableCell>
+                    <TableCell className={`tabular-nums ${m.lastVisitAt ? '' : 'text-muted-foreground'}`}>{m.lastVisitAt ?? '暂无'}</TableCell>
                     <TableCell className="text-right tabular-nums">{m.cardType === 'times' ? `${m.remainingTimes ?? 0} 次` : '不限'}</TableCell>
                     <TableCell className="pr-4"><MemberStatusBadge status={m.status} /></TableCell>
                   </TableRow>

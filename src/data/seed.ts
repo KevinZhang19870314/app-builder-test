@@ -56,6 +56,11 @@ const WEEK: CourseSeed[] = [
 const BOOKING_COUNTS = [3, 4, 2, 2, 3, 3, 2, 3, 2, 1, 2, 2, 1, 1, 1, 2, 2, 6, 0, 0]
 const FULL_INDEX = 17
 
+// 过去几周的课表（和每周课表相同），用来生成历史签到，让会员列表的「最近到店」、会员详情的预约记录有内容。
+const HISTORY_WEEKS = 3
+// 历史每节课的上课人数，按周轮换减 0 或 1 人，看起来不那么整齐。
+const HISTORY_COUNTS = [5, 7, 4, 4, 6, 7, 5, 4, 5, 3]
+
 export async function seed(db: Db) {
   for (const a of site.demoAccounts) {
     await db.insert(kitUsers).values({
@@ -79,27 +84,38 @@ export async function seed(db: Db) {
     status,
   }))).returning({ id: members.id, status: members.status, endDate: members.endDate, cardType: members.cardType, remainingTimes: members.remainingTimes })
 
-  const courseValues = [0, 7].flatMap(weekOffset => WEEK.map(([dow, name, type, coach, room, startTime, duration, capacity]) => ({
+  const historyOffsets = Array.from({ length: HISTORY_WEEKS }, (_, k) => -7 * (HISTORY_WEEKS - k))
+  const courseValues = [...historyOffsets, 0, 7].flatMap(weekOffset => WEEK.map(([dow, name, type, coach, room, startTime, duration, capacity]) => ({
     name, type, coach, room, startTime, duration, capacity, date: addDays(monday, weekOffset + dow),
   })))
+  // 和 courseValues 一一对应：这节课约几个人、是不是历史周。
+  const plan = [
+    ...historyOffsets.flatMap((_, k) => HISTORY_COUNTS.map(n => ({ count: n - ((k + n) % 2), history: true }))),
+    ...BOOKING_COUNTS.map(n => ({ count: n, history: false })),
+  ]
   const courseRows = await db.insert(courses).values(courseValues).returning({ id: courses.id, date: courses.date, startTime: courses.startTime })
 
-  // 能约课的会员：状态有效、次卡还有次数。
-  const pool = memberRows.filter(m => m.status === 'active' && !(m.cardType === 'times' && (m.remainingTimes ?? 0) <= 0))
+  // 本周、下周能约课的会员：状态有效、次卡还有次数。历史周：那天在卡的有效期内就行（已过期、已冻结的会员以前也来过）。
+  const canBook = (m: typeof memberRows[number], i: number, date: string, history: boolean) => {
+    if (addDays(today, MEMBERS[i][2]) > date || !m.endDate || m.endDate < date) return false
+    return history || (m.status === 'active' && !(m.cardType === 'times' && (m.remainingTimes ?? 0) <= 0))
+  }
   const values: (typeof bookings.$inferInsert)[] = []
   let cursor = 0
   let serial = 0
   courseRows.forEach((c, ci) => {
+    const { count: want, history } = plan[ci]
+    const pool = memberRows.filter((m, i) => canBook(m, i, c.date, history))
     const picked = new Set<number>()
-    for (let tries = 0; picked.size < BOOKING_COUNTS[ci] && tries < pool.length * 2; tries++) {
+    for (let tries = 0; picked.size < want && tries < pool.length * 2; tries++) {
       const m = pool[cursor++ % pool.length]
-      if (picked.has(m.id) || !m.endDate || m.endDate < c.date) continue
+      if (picked.has(m.id)) continue
       picked.add(m.id)
       serial++
       let status = 'booked'
       if (c.date < today) status = serial % 6 === 0 ? 'absent' : 'checked_in'
       else if (c.date === today && c.startTime < '12:00') status = 'checked_in'
-      else if (ci !== FULL_INDEX && serial % 9 === 0) status = 'cancelled'
+      else if (ci - HISTORY_WEEKS * WEEK.length !== FULL_INDEX && serial % 9 === 0) status = 'cancelled'
       const before = addDays(c.date, -1 - (serial % 3))
       values.push({ memberId: m.id, courseId: c.id, status, bookingDate: before < today ? before : today })
     }
@@ -124,7 +140,8 @@ export async function seed(db: Db) {
       .sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime))
     const total = Math.ceil((remaining + recent.length + 2) / TIMES_PACK) * TIMES_PACK
     const olderCount = total - remaining - recent.length
-    const span = Math.max(1, diffDays(start, addDays(monday, -1)))
+    // 预约里没有的更早到店，排在第一次有预约的签到之前。
+    const span = Math.max(1, diffDays(start, addDays(recent[0]?.date ?? monday, -1)))
     const older = Array.from({ length: olderCount }, (_, k) => {
       const date = addDays(start, 1 + Math.floor((k * (span - 1)) / Math.max(1, olderCount)))
       const dow = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7

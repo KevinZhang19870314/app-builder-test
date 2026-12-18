@@ -1,6 +1,6 @@
 // 健身房业务的查询：课程表、看板统计、会员预约记录、课程名单、预约列表。
 import 'server-only'
-import { and, asc, between, count, desc, eq, gte, ilike, inArray, ne, or, type SQL } from 'drizzle-orm'
+import { and, asc, between, count, desc, eq, gte, ilike, inArray, ne, or, sql, type SQL } from 'drizzle-orm'
 import { db } from '@/kit/db'
 import { addDays, todayStr, weekStart } from '@/features/gym/dates'
 import { SEAT_STATUSES } from '@/features/gym/options'
@@ -147,11 +147,25 @@ export async function listMembers({ q = '', status = '', page = 1, pageSize = 15
   if (q) conds.push(or(ilike(members.name, `%${q}%`), ilike(members.phone, `%${q}%`)))
   if (status) conds.push(eq(members.status, status))
   const where = conds.length ? and(...conds) : undefined
-  const [rows, [{ total }]] = await Promise.all([
+  const [list, [{ total }]] = await Promise.all([
     d.select().from(members).where(where).orderBy(desc(members.id)).limit(pageSize).offset((Math.max(page, 1) - 1) * pageSize),
     d.select({ total: count() }).from(members).where(where),
   ])
+  const visits = await lastVisits(list.map(m => m.id))
+  const rows = list.map(m => ({ ...m, lastVisitAt: visits.get(m.id) ?? null }))
   return { rows, total: Number(total), page, pageSize }
+}
+
+/** 最近到店时间：每位会员最近一次「已签到」预约对应课程的上课时间（YYYY-MM-DD HH:MM），一次分组查询算出整页。 */
+async function lastVisits(memberIds: number[]): Promise<Map<number, string>> {
+  if (!memberIds.length) return new Map()
+  const rows = await (await db()).select({
+    memberId: bookings.memberId,
+    at: sql<string>`max(${courses.date}::text || ' ' || ${courses.startTime})`,
+  }).from(bookings).innerJoin(courses, eq(bookings.courseId, courses.id))
+    .where(and(inArray(bookings.memberId, memberIds), eq(bookings.status, 'checked_in')))
+    .groupBy(bookings.memberId)
+  return new Map(rows.map(r => [r.memberId, r.at]))
 }
 
 export async function deleteMemberCascade(id: number) {
