@@ -7,7 +7,7 @@
  *
  * 需要微调（比如换主色）时，在下面的 :root 里覆盖对应变量，
  * 只允许写 oklch(...) 颜色，不要在页面文件里写颜色。 */
-@import "./presets/brand-blue.css";
+@import "./presets/dark-tech.css";
 
 :root {
   /* 例：--primary: oklch(0.6 0.15 155); */

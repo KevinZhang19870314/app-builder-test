@@ -1,39 +1,107 @@
 // 种子数据（可改）：数据库第一次启动时自动写入一次。
 // 改了种子想重新灌：本地删掉 .demo-kit/pgdata 后重启 npm run dev。
+// 日期都相对「启动当天」生成：本周和下周的课程、近期到期的会员，演示时总是新鲜的。
+// 人名、手机号全部是虚构的（手机号中间四位统一为 0000）。
 import type { Db } from '@/kit/db'
 import { hashPassword } from '@/kit/auth'
 import { kitUsers } from '@/kit/schema'
-import { customers, tickets } from '@/server/db/schema'
+import { addDays, todayStr, weekStart } from '@/features/gym/dates'
+import { bookings, courses, members } from '@/server/db/schema'
 import { site } from './site'
 
+type MemberSeed = [name: string, cardType: string, startOffset: number, endOffset: number, remaining: number | null, status: string]
+
+// [姓名, 卡类型, 开卡日（距今天数）, 到期日（距今天数）, 剩余次数, 状态]
+const MEMBERS: MemberSeed[] = [
+  ['陈先生', 'yearly', -200, 165, null, 'active'],
+  ['林女士', 'quarterly', -60, 30, null, 'active'],
+  ['王先生', 'monthly', -25, 5, null, 'active'],
+  ['李女士', 'times', -40, 140, 8, 'active'],
+  ['张先生', 'yearly', -300, 65, null, 'active'],
+  ['刘女士', 'monthly', -27, 3, null, 'active'],
+  ['杨先生', 'times', -90, 90, 0, 'active'],
+  ['赵女士', 'quarterly', -84, 6, null, 'active'],
+  ['黄先生', 'yearly', -100, 265, null, 'active'],
+  ['周女士', 'monthly', -10, 20, null, 'active'],
+  ['吴先生', 'times', -20, 160, 12, 'active'],
+  ['徐女士', 'quarterly', -30, 60, null, 'active'],
+  ['孙先生', 'monthly', -45, -15, null, 'expired'],
+  ['马女士', 'yearly', -380, -15, null, 'expired'],
+  ['朱先生', 'quarterly', -95, -5, null, 'expired'],
+  ['胡女士', 'yearly', -150, 215, null, 'frozen'],
+  ['郭先生', 'monthly', -20, 10, null, 'frozen'],
+  ['何女士', 'yearly', -50, 315, null, 'active'],
+  ['高先生', 'times', -15, 165, 5, 'active'],
+  ['罗女士', 'quarterly', -5, 85, null, 'active'],
+]
+
+type CourseSeed = [dayOfWeek: number, name: string, type: string, coach: string, room: string, startTime: string, duration: number, capacity: number]
+
+// 一周的课表（dayOfWeek：0 = 周一），本周和下周各排一遍。
+const WEEK: CourseSeed[] = [
+  [0, '晨间流瑜伽', 'yoga', '苏教练', '瑜伽室', '07:30', 60, 15],
+  [0, '燃脂动感单车', 'spinning', '许教练', '单车房', '19:00', 45, 20],
+  [1, '核心普拉提', 'pilates', '江教练', 'A 厅', '12:15', 50, 12],
+  [2, '力量训练基础', 'strength', '唐教练', '力量区', '18:00', 60, 10],
+  [2, '搏击操入门', 'boxing', '韩教练', '搏击区', '19:30', 60, 16],
+  [3, '燃脂动感单车', 'spinning', '许教练', '单车房', '19:00', 45, 20],
+  [4, '阴瑜伽放松', 'yoga', '苏教练', '瑜伽室', '19:00', 75, 15],
+  [4, '拳击小班', 'boxing', '韩教练', '搏击区', '20:00', 60, 6],
+  [5, '杠铃塑形', 'strength', '唐教练', 'A 厅', '10:00', 60, 12],
+  [6, '普拉提器械', 'pilates', '江教练', '普拉提室', '15:00', 50, 8],
+]
+
+// 每节课的预约人数（前 10 节是本周，后 10 节是下周）。下周的「拳击小班」约满，用来演示满员校验。
+const BOOKING_COUNTS = [3, 4, 2, 2, 3, 3, 2, 3, 2, 1, 2, 2, 1, 1, 1, 2, 2, 6, 0, 0]
+const FULL_INDEX = 17
+
 export async function seed(db: Db) {
-  const names: Record<string, string> = { 'admin@demo.local': '周敏', 'sales@demo.local': '陈立' }
   for (const a of site.demoAccounts) {
     await db.insert(kitUsers).values({
       email: a.email,
-      name: names[a.email] ?? a.email.split('@')[0],
-      role: a.role === '管理员' ? 'admin' : 'member',
+      name: a.name,
+      role: a.admin ? 'admin' : 'member',
       passwordHash: await hashPassword(a.password),
     }).onConflictDoNothing()
   }
 
-  await db.insert(customers).values([
-    { name: '北辰家居旗舰店', company: '杭州北辰家居有限公司', contact: '王经理', phone: '0571-8888 1024', email: 'wang@beichen.example', level: 'vip', amount: '286400.00', since: '2025-03-12', note: '年框客户，Q4 有扩品类意向。' },
-    { name: '远帆科技', company: '深圳远帆科技有限公司', contact: '李工', phone: '0755-2666 3310', email: 'li@yuanfan.example', level: 'normal', amount: '48200.50', since: '2025-08-01' },
-    { name: '星图出海', company: '上海星图跨境电商', contact: '赵总', phone: '021-6123 7788', email: 'zhao@xingtu.example', level: 'vip', amount: '512980.00', since: '2024-11-20', note: '多店铺，关注对账效率。' },
-    { name: '海川贸易', company: '宁波海川进出口', contact: '孙女士', phone: '0574-8760 1199', email: 'sun@haichuan.example', level: 'normal', amount: '96350.00', since: '2025-05-18' },
-    { name: '云杉独立站', company: '成都云杉网络科技', contact: '周先生', phone: '028-8555 4021', email: 'zhou@yunshan.example', level: 'potential', amount: '0.00', since: '2026-10-09', note: '试用中，下周回访。' },
-    { name: '启明供应链', company: '苏州启明供应链管理', contact: '吴经理', phone: '0512-6290 7731', email: 'wu@qiming.example', level: 'normal', amount: '131700.00', since: '2025-01-06' },
-    { name: '青禾母婴', company: '广州青禾贸易', contact: '郑女士', phone: '020-3866 2045', email: 'zheng@qinghe.example', level: 'potential', amount: '0.00', since: '2026-11-21' },
-    { name: '鲸落户外', company: '厦门鲸落户外用品', contact: '黄先生', phone: '0592-5120 6688', email: 'huang@jingluo.example', level: 'vip', amount: '378020.00', since: '2024-09-15' },
-  ])
+  const today = todayStr()
+  const monday = weekStart(today)
 
-  await db.insert(tickets).values([
-    { title: '批量导入订单时报格式错误', customer: '星图出海', status: 'todo', priority: 'high', assignee: '陈立', due: '2026-12-20', detail: '客户反馈 CSV 第 3 列日期格式不识别。' },
-    { title: '开通欧元收款账户', customer: '北辰家居旗舰店', status: 'doing', priority: 'medium', assignee: '周敏', due: '2026-12-22' },
-    { title: '月度对账单与银行流水差 12.30 元', customer: '海川贸易', status: 'review', priority: 'high', assignee: '陈立', due: '2026-12-19' },
-    { title: '新增子账号权限', customer: '鲸落户外', status: 'done', priority: 'low', assignee: '周敏', due: '2026-12-15' },
-    { title: '试用账号延期两周', customer: '云杉独立站', status: 'todo', priority: 'low', assignee: '陈立', due: '2026-12-26' },
-    { title: 'API 回调地址变更', customer: '远帆科技', status: 'doing', priority: 'medium', assignee: '周敏', due: '2026-12-21' },
-  ])
+  const memberRows = await db.insert(members).values(MEMBERS.map(([name, cardType, s, e, remaining, status], i) => ({
+    name,
+    phone: `139 0000 ${String(1101 + i * 37)}`,
+    cardType,
+    startDate: addDays(today, s),
+    endDate: addDays(today, e),
+    remainingTimes: remaining,
+    status,
+  }))).returning({ id: members.id, status: members.status, endDate: members.endDate, cardType: members.cardType, remainingTimes: members.remainingTimes })
+
+  const courseValues = [0, 7].flatMap(weekOffset => WEEK.map(([dow, name, type, coach, room, startTime, duration, capacity]) => ({
+    name, type, coach, room, startTime, duration, capacity, date: addDays(monday, weekOffset + dow),
+  })))
+  const courseRows = await db.insert(courses).values(courseValues).returning({ id: courses.id, date: courses.date, startTime: courses.startTime })
+
+  // 能约课的会员：状态有效、次卡还有次数。
+  const pool = memberRows.filter(m => m.status === 'active' && !(m.cardType === 'times' && (m.remainingTimes ?? 0) <= 0))
+  const values: (typeof bookings.$inferInsert)[] = []
+  let cursor = 0
+  let serial = 0
+  courseRows.forEach((c, ci) => {
+    const picked = new Set<number>()
+    for (let tries = 0; picked.size < BOOKING_COUNTS[ci] && tries < pool.length * 2; tries++) {
+      const m = pool[cursor++ % pool.length]
+      if (picked.has(m.id) || !m.endDate || m.endDate < c.date) continue
+      picked.add(m.id)
+      serial++
+      let status = 'booked'
+      if (c.date < today) status = serial % 6 === 0 ? 'absent' : 'checked_in'
+      else if (c.date === today && c.startTime < '12:00') status = 'checked_in'
+      else if (ci !== FULL_INDEX && serial % 9 === 0) status = 'cancelled'
+      const before = addDays(c.date, -1 - (serial % 3))
+      values.push({ memberId: m.id, courseId: c.id, status, bookingDate: before < today ? before : today })
+    }
+  })
+  if (values.length) await db.insert(bookings).values(values)
 }

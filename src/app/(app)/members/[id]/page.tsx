@@ -1,0 +1,102 @@
+// 会员详情：会员卡信息 + 全部预约记录（可直接签到、取消）。
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { CalendarPlusIcon, PencilIcon, Trash2Icon } from 'lucide-react'
+import { DetailList } from '@/blocks/app/detail-list'
+import { StatCards } from '@/blocks/app/stat-cards'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { PageHeader } from '@/kit/shell/page-header'
+import { BookingActions } from '@/features/gym/booking-actions'
+import { diffDays, todayStr, weekdayLabel } from '@/features/gym/dates'
+import { Flash } from '@/features/gym/flash'
+import { courseTypeOptions, optionLabel } from '@/features/gym/options'
+import { BookingStatusBadge, CardTypeBadge, MemberStatusBadge } from '@/features/gym/status-badge'
+import { membersCrud as crud } from '@/server/entities/members'
+import { memberBookings, type Member } from '@/server/gym/queries'
+import { cancelAction, checkInAction } from '../../bookings/actions'
+import { deleteAction } from '../actions'
+
+export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>, searchParams: Promise<{ booked?: string }> }) {
+  const id = Number((await params).id)
+  const { booked } = await searchParams
+  const m = (Number.isInteger(id) ? await crud.get(id) : null) as Member | null
+  if (!m) notFound()
+  const rows = await memberBookings(id)
+  const today = todayStr()
+  const left = m.endDate ? diffDays(today, m.endDate) : null
+  const attended = rows.filter(r => r.status === 'checked_in').length
+  const upcoming = rows.filter(r => r.status === 'booked' && r.date >= today).length
+  return (
+    <>
+      <Flash message={booked ? '预约成功' : undefined} />
+      <PageHeader
+        title={m.name}
+        description={`会员编号 M${String(m.id).padStart(5, '0')} · ${m.phone ?? '未留手机号'}`}
+        actions={(
+          <>
+            <Button asChild variant="outline"><Link href={`/members/${id}/edit`}><PencilIcon data-icon="inline-start" />编辑资料</Link></Button>
+            <Button asChild><Link href={`/bookings/new?memberId=${id}`}><CalendarPlusIcon data-icon="inline-start" />预约课程</Link></Button>
+          </>
+        )}
+      />
+      <div className="flex flex-col gap-6">
+        <StatCards items={[
+          { label: '剩余有效期', value: left === null ? '—' : left < 0 ? '已过期' : `${left} 天`, hint: m.endDate ? `${m.endDate} 到期` : undefined },
+          { label: '剩余次数', value: m.cardType === 'times' ? `${m.remainingTimes ?? 0} 次` : '不限', hint: m.cardType === 'times' ? '签到一次扣 1 次' : '期限卡不限次数' },
+          { label: '累计签到', value: `${attended} 次` },
+          { label: '待上课', value: `${upcoming} 节` },
+        ]} />
+        <DetailList title="会员卡" items={[
+          { label: '卡类型', value: <CardTypeBadge type={m.cardType} /> },
+          { label: '状态', value: <MemberStatusBadge status={m.status} /> },
+          { label: '开卡日期', value: m.startDate },
+          { label: '到期日期', value: m.endDate },
+        ]} />
+        <Card className="pb-0">
+          <CardHeader>
+            <CardTitle>预约记录</CardTitle>
+            <CardDescription>共 {rows.length} 条，按上课时间倒序</CardDescription>
+          </CardHeader>
+          <CardContent className="px-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="pl-6">上课时间</TableHead>
+                  <TableHead>课程</TableHead>
+                  <TableHead>教练 / 教室</TableHead>
+                  <TableHead>预约日期</TableHead>
+                  <TableHead>状态</TableHead>
+                  <TableHead className="pr-6 text-right">操作</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.length === 0 && (
+                  <TableRow><TableCell colSpan={6} className="h-24 text-center text-muted-foreground">还没有预约记录，点右上角预约一节课</TableCell></TableRow>
+                )}
+                {rows.map(r => (
+                  <TableRow key={r.id}>
+                    <TableCell className="pl-6 tabular-nums">{r.date} {weekdayLabel(r.date)} {r.startTime}</TableCell>
+                    <TableCell>
+                      <Link href={`/courses/${r.courseId}`} className="font-medium hover:underline">{r.courseName}</Link>
+                      <span className="ml-2 text-xs text-muted-foreground">{optionLabel(courseTypeOptions, r.courseType)}</span>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{r.coach ?? '—'} · {r.room ?? '—'}</TableCell>
+                    <TableCell className="tabular-nums">{r.bookingDate ?? '—'}</TableCell>
+                    <TableCell><BookingStatusBadge status={r.status} /></TableCell>
+                    <TableCell className="pr-6"><BookingActions id={r.id} status={r.status} checkIn={checkInAction} cancel={cancelAction} /></TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+        <form action={deleteAction} className="flex justify-end">
+          <input type="hidden" name="id" value={m.id} />
+          <Button type="submit" variant="destructive" size="sm"><Trash2Icon data-icon="inline-start" />删除该会员及其预约记录</Button>
+        </form>
+      </div>
+    </>
+  )
+}

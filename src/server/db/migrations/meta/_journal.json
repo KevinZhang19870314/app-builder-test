@@ -8,6 +8,20 @@
       "when": 1797564894656,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797573876225,
+      "tag": "0001_drop_crm_demo",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797573876705,
+      "tag": "0002_gym",
+      "breakpoints": true
     }
   ]
 }
