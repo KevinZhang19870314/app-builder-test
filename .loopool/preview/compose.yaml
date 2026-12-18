@@ -1,16 +1,23 @@
 x-loopool-preview:
   service: web
-  port: 80
+  port: 3000
 
+# 锁定文件：请勿修改。分享预览（技能 agenzo-deploy）用它部署。
+# 一个服务 = 前端 + 后端 + 内置 PostgreSQL 18（没有 DATABASE_URL 时）。数据存在命名卷 appdata 里。
 services:
   web:
     build:
       context: ../..
-      dockerfile: .loopool/preview/Dockerfile
+      dockerfile: docker/Dockerfile
     expose:
-      - "80"
+      - "3000"
+    volumes:
+      - appdata:/data
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 5s
       timeout: 3s
-      retries: 20
+      retries: 60
+
+volumes:
+  appdata: {}

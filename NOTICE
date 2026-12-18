@@ -4,13 +4,13 @@ Copyright (c) 2026 CardInfoLink
 This project includes or is derived from the following third-party software.
 
 ------------------------------------------------------------------------------
-shadcn-vue (https://github.com/unovue/shadcn-vue)
+shadcn/ui (https://github.com/shadcn-ui/ui)
 License: MIT
-The components under src/components/ui/ were generated with the shadcn-vue CLI
-(style "reka-nova") and are distributed under the MIT License:
+The components under src/components/ui/ were generated with the shadcn CLI
+(style "radix-nova") and are distributed under the MIT License:
 
   MIT License
-  Copyright (c) 2023 shadcn, radix-vue, unovue
+  Copyright (c) 2023 shadcn
 
   Permission is hereby granted, free of charge, to any person obtaining a copy
   of this software and associated documentation files (the "Software"), to deal
@@ -31,5 +31,5 @@ The components under src/components/ui/ were generated with the shadcn-vue CLI
   SOFTWARE.
 
 ------------------------------------------------------------------------------
-Runtime dependencies (reka-ui, @lucide/vue, Vue, Tailwind CSS, Vite and others)
+Runtime dependencies (Next.js, React, Radix UI, lucide-react, Drizzle ORM, Tailwind CSS and others)
 are installed from npm and keep their own licenses; see node_modules/*/LICENSE.

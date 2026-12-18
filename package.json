@@ -1,36 +1,49 @@
 {
   "name": "demo-kit-app",
-  "type": "module",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": ">=20.19.0"
   },
   "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "check": "node scripts/guard.mjs && next typegen && tsc --noEmit && next build",
+    "build": "next build",
+    "start": "next start",
     "new": "node scripts/new.mjs",
-    "dev": "node scripts/guard.mjs && vite",
-    "check": "node scripts/guard.mjs && vue-tsc -b && vite build",
-    "build": "vite build",
-    "preview": "vite preview",
+    "gen:entity": "node scripts/gen-entity.mjs",
+    "db:generate": "drizzle-kit generate",
     "manifest": "node scripts/manifest.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.2.8",
-    "@lucide/vue": "^1.94.0",
-    "@vueuse/core": "^15.1.0",
+    "@fontsource-variable/inter": "5.2.8",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
-    "reka-ui": "^2.12.0",
-    "shadcn-vue": "^2.9.0",
-    "tw-animate-css": "^1.5.0",
-    "vue": "^3.5.13"
+    "drizzle-orm": "0.45.4",
+    "lucide-react": "1.94.0",
+    "next": "16.5.3",
+    "next-themes": "^0.4.6",
+    "pg": "8.23.1",
+    "radix-ui": "^1.9.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "recharts": "^3.8.0",
+    "server-only": "0.0.1",
+    "shadcn": "4.24.1",
+    "sonner": "^2.0.8",
+    "tw-animate-css": "1.5.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4",
-    "@vitejs/plugin-vue": "^6",
-    "tailwindcss": "^4",
-    "typescript": "~6.0.2",
-    "vite": "^8",
-    "vue-tsc": "^3"
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "^22",
+    "@types/pg": "8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "0.31.11",
+    "embedded-postgres": "18.7.0-beta.19",
+    "tailwindcss": "4.3.5",
+    "typescript": "^5"
   }
 }

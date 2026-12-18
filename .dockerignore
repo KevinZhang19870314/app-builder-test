@@ -1,6 +1,8 @@
 node_modules
-dist
+.next
 .git
+.demo-kit/pgdata
+.demo-kit/uploads
 *.log
 .env
 .env.*
