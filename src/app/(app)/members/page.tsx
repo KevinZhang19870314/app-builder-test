@@ -18,7 +18,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   const href = (p: number) => `/members?${new URLSearchParams({ ...(q ? { q } : {}), ...(status ? { status } : {}), page: String(p) })}`
   return (
     <>
-      <PageHeader title="会员" description="会员卡信息、有效期和剩余次数，点姓名查看预约记录。" />
+      <PageHeader title="全部会员" description="会员卡信息、有效期和剩余次数，点姓名查看预约记录。" />
       <div className="flex flex-col gap-4">
         <FilterBar
           action="/members"
