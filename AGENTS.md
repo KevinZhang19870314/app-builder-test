@@ -101,7 +101,7 @@ export const sms = defineIntegration({
 
 | 场景 | 做法 |
 | --- | --- |
-| 本地开发 | `npm run dev`：先跑规则检查；没有 `DATABASE_URL` 时自动启动内置 PostgreSQL 18（数据在 `.demo-kit/pgdata`）；Next 监听 **127.0.0.1:5173** |
+| 本地开发 | `npm run dev`：先跑规则检查；没有 `DATABASE_URL` 时自动启动内置 PostgreSQL 18.7（PGlite，跑在 Node 进程里，不需要 root 特权；数据在 `.demo-kit/pgdata`）；Next 监听 **127.0.0.1:5173** |
 | 聊天里实时预览 | 按技能 `agenzo-preview-deploy` 做，应用命令就是 `npm run dev`，端口 5173（隧道域名已在 `next.config.ts` 放行）。已在跑就复用，改代码会热更新。新隧道地址前 30 秒可能解析不到，等一等再自测 |
 | 交付前检查 | `npm run check`：规则检查 + 类型检查 + 生产构建，必须通过 |
 | 稳定分享链接 | 先提交并推送，再按技能 `agenzo-deploy` 发布，**只发布当前这个仓库**。`.loopool/preview/compose.yaml` 已写好（一个服务、端口 3000、数据卷 `/data`），**不要重新生成或修改** |
@@ -127,6 +127,7 @@ export const sms = defineIntegration({
 
 - 每次改完、`npm run check` 通过后，提交并推送**当前分支**。提交说明用中文，例如 `feat: 新增订单管理`。
 - 不强推，不改历史；分支由 Loopool 管理，不要自己切换或新建。
+- 推送被拒（例如分支受保护）时，代码先留在本地提交里，停下来用一句话告诉用户原因，让用户决定怎么处理，不要自己绕过。
 
 ## 11. 同步上游更新
 
