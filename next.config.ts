@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
   turbopack: { root: __dirname },
   outputFileTracingRoot: __dirname,
   poweredByHeader: false,
+  // 隐藏左下角的 Next 开发工具按钮：使用者不是研发，它的菜单（含只改工具自身配色的 Theme）容易被误当成应用设置。
+  // 运行时出错时，错误弹窗照常显示。
+  devIndicators: false,
   // Next 16 的 dev 默认会改写仓库根目录的 AGENTS.md；本仓库的 AGENTS.md 是脚手架使用说明，必须关掉。
   agentRules: false,
   experimental: { agentUpgrade: false },
