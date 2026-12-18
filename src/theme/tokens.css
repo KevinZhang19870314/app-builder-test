@@ -11,7 +11,7 @@
 
 :root {
   /* 例：--primary: oklch(0.6 0.15 155); */
-  /* 页面标题颜色：#ff0000 换算成 oklch */
+  /* 页面标题默认颜色：#ff0000 换算成 oklch。凭据管理里配了 THEME_HEADING_COLOR 时以它为准 */
   --page-title: oklch(0.628 0.2577 29.23);
 }
 
