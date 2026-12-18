@@ -1,7 +1,7 @@
 // 会员详情：会员卡信息、消费与次数记录（次卡带剩余次数走势）、全部预约记录（可直接签到、取消）。
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { CalendarPlusIcon, PencilIcon, Trash2Icon, WalletIcon } from 'lucide-react'
+import { CalendarPlusIcon, PencilIcon, WalletIcon } from 'lucide-react'
 import { DetailList } from '@/blocks/app/detail-list'
 import { StatCards } from '@/blocks/app/stat-cards'
 import { TrendChart } from '@/blocks/app/trend-chart'
@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { PageHeader } from '@/kit/shell/page-header'
 import { BookingActions } from '@/features/gym/booking-actions'
 import { diffDays, monthDay, todayStr, weekdayLabel } from '@/features/gym/dates'
+import { ConfirmDelete } from '@/features/gym/confirm-delete'
 import { Flash } from '@/features/gym/flash'
 import { courseTypeOptions, formatMoney, optionLabel, recordKindOptions } from '@/features/gym/options'
 import { BookingStatusBadge, CardTypeBadge, MemberStatusBadge, RecordKindBadge } from '@/features/gym/status-badge'
@@ -144,10 +145,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             </Table>
           </CardContent>
         </Card>
-        <form action={deleteAction} className="flex justify-end">
-          <input type="hidden" name="id" value={m.id} />
-          <Button type="submit" variant="destructive" size="sm"><Trash2Icon data-icon="inline-start" />删除该会员及其预约、消费记录</Button>
-        </form>
+        <div className="flex justify-end">
+          <ConfirmDelete id={m.id} action={deleteAction} buttonLabel="删除该会员及其预约、消费记录" title={`删除会员：${m.name}`}
+            description={`会同时删除 ${m.name} 的 ${rows.length} 条预约和 ${records.length} 条消费记录，删除后无法恢复。`} />
+        </div>
       </div>
     </>
   )

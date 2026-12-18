@@ -1,7 +1,7 @@
 // 课程详情：课程信息 + 预约名单（签到、取消）。
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { CalendarPlusIcon, PencilIcon, Trash2Icon } from 'lucide-react'
+import { CalendarPlusIcon, PencilIcon } from 'lucide-react'
 import { DetailList } from '@/blocks/app/detail-list'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { PageHeader } from '@/kit/shell/page-header'
 import { BookingActions } from '@/features/gym/booking-actions'
 import { monthDay, todayStr, weekdayLabel } from '@/features/gym/dates'
+import { ConfirmDelete } from '@/features/gym/confirm-delete'
 import { Flash } from '@/features/gym/flash'
 import { courseTypeOptions, optionLabel } from '@/features/gym/options'
 import { BookingStatusBadge, CardTypeBadge } from '@/features/gym/status-badge'
@@ -100,10 +101,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             </Table>
           </CardContent>
         </Card>
-        <form action={deleteAction} className="flex justify-end">
-          <input type="hidden" name="id" value={c.id} />
-          <Button type="submit" variant="destructive" size="sm"><Trash2Icon data-icon="inline-start" />删除课程及其预约</Button>
-        </form>
+        <div className="flex justify-end">
+          <ConfirmDelete id={c.id} action={deleteAction} buttonLabel="删除课程及其预约" title={`删除课程：${c.name}`}
+            description={`会同时删除这节课的全部预约记录，删除后无法恢复。`} />
+        </div>
       </div>
     </>
   )
