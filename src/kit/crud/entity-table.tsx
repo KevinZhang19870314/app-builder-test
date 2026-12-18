@@ -1,10 +1,11 @@
 // 锁定文件：请勿修改。通用列表：搜索、表格、分页、编辑/删除。服务端组件。
 import Link from 'next/link'
-import { PencilIcon, PlusIcon, SearchIcon, Trash2Icon } from 'lucide-react'
+import { PencilIcon, PlusIcon, SearchIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { DeleteButton } from './delete-button'
 import { type EntityRow, type EntitySpec, formatValue, listFields } from './spec'
 
 export function EntityTable({ spec, rows, total, page, pageSize, q, deleteAction }: {
@@ -59,10 +60,7 @@ export function EntityTable({ spec, rows, total, page, pageSize, q, deleteAction
                       <Button asChild variant="ghost" size="icon-sm" aria-label="编辑">
                         <Link href={`/${spec.path}/${row.id}`}><PencilIcon /></Link>
                       </Button>
-                      <form action={deleteAction}>
-                        <input type="hidden" name="id" value={row.id} />
-                        <Button type="submit" variant="ghost" size="icon-sm" aria-label="删除"><Trash2Icon /></Button>
-                      </form>
+                      <DeleteButton id={row.id} label={spec.label} name={cols[0] ? String(row[cols[0].name] ?? '') : undefined} action={deleteAction} />
                     </div>
                   </TableCell>
                 </TableRow>

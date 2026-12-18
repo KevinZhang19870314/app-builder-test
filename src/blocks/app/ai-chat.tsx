@@ -56,7 +56,7 @@ export function AiChat({ title = 'AI 助手', endpoint = '/api/chat', greeting, 
       </CardHeader>
       <CardContent className="flex-1 overflow-y-auto">
         <div className="flex flex-col gap-4">
-          {messages.length === 0 && suggestions.length > 0 && (
+          {!messages.some(m => m.role === 'user') && suggestions.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {suggestions.map(s => <Button key={s} variant="outline" size="sm" onClick={() => send(s)}>{s}</Button>)}
             </div>
