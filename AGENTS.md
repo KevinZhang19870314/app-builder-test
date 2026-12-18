@@ -13,7 +13,7 @@
 1. 读完这份文件，再看 `docs/design.md`（设计规范）和 `src/blocks/README.md`（积木目录）。
 2. 判断仓库状态：
    - 有 `.demo-kit/version`：是 demo-kit 仓库，按本文件干活。
-   - 没有：告诉用户「请先 fork https://code.cardinfolink.net/kevin.zhang/demo-kit ，把 fork 后的仓库登记到 Loopool 项目里再来」，不要动任何文件。
+   - 没有：告诉用户「请先在 GitHub 上 fork https://github.com/KevinZhang19870314/demo-kit ，把 fork 后的仓库登记到 Loopool 项目里再来」，不要动任何文件。
 3. `npm ci`（第一次或依赖变了时）。
 4. `npm run new` 看当前用的是哪个模板。
 
@@ -134,7 +134,7 @@ export const sms = defineIntegration({
 上游 demo-kit 发新版本时，在 fork 里执行：
 
 ```bash
-git remote add upstream https://code.cardinfolink.net/kevin.zhang/demo-kit.git   # 只需一次
+git remote add upstream https://github.com/KevinZhang19870314/demo-kit.git   # 只需一次
 git fetch upstream --tags
 git merge v2.x.y   # 合并到目标版本的 tag
 ```
