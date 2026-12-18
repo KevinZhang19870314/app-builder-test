@@ -11,4 +11,11 @@
 
 :root {
   /* 例：--primary: oklch(0.6 0.15 155); */
+  /* 页面标题颜色：#ff0000 换算成 oklch */
+  --page-title: oklch(0.628 0.2577 29.23);
+}
+
+/* 登录后各页面顶部的标题（PageHeader 里的 h1）用 --page-title */
+[data-slot="sidebar-inset"] h1 {
+  color: var(--page-title);
 }
